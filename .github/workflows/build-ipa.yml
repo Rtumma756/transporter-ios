@@ -1,0 +1,57 @@
+# Builds the Transporter iOS app on a macOS runner and uploads an UNSIGNED
+# .ipa as a workflow artifact. No signing happens here — the user signs the
+# .ipa on their own Windows machine with their own free Apple ID (Sideloadly
+# or AltStore). No Apple credentials exist in this repo or in CI.
+name: Build unsigned .ipa
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Transporter/**'
+      - 'Transporter.xcodeproj/**'
+      - '.github/workflows/build-ipa.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Build (unsigned)
+        run: |
+          xcodebuild -project Transporter.xcodeproj \
+            -scheme Transporter \
+            -sdk iphoneos \
+            -configuration Release \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: Package .ipa
+        run: |
+          APP_PATH="build/Build/Products/Release-iphoneos/Transporter.app"
+          if [ ! -d "$APP_PATH" ]; then
+            echo "ERROR: .app not found at $APP_PATH"
+            find build/Build/Products -maxdepth 2 -print || true
+            exit 1
+          fi
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          zip -r Transporter.ipa Payload
+          ls -lh Transporter.ipa
+          unzip -l Transporter.ipa | head -20
+
+      - name: Upload .ipa
+        uses: actions/upload-artifact@v4
+        with:
+          name: Transporter-unsigned
+          path: Transporter.ipa
+          if-no-files-found: error
+          retention-days: 90
