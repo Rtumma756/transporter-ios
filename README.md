@@ -44,13 +44,43 @@ See [PROTOCOL.md](PROTOCOL.md) — the desktop implements the other end.
   apply locations.
 - Transporter Desktop running on a computer on the same Wi-Fi (see
   [Rtumma756/transporter-desktop](https://github.com/Rtumma756/transporter-desktop)).
-- A Mac with Xcode to build and install this app (see below).
+- A Windows PC to install the app from — **no Mac needed**. The app is built
+  in the cloud by GitHub Actions (free for this public repo); you download
+  the finished `.ipa` and install it from Windows (see below).
 
-## Build and install on your iPhone
+## Install on your iPhone (Windows — no Mac needed)
 
-### Option A — Xcode with your free Apple ID (recommended)
+### Option A — Download the .ipa, install with Sideloadly (recommended)
 
-1. On your Mac, install Xcode from the App Store (free).
+1. Open the
+   [Actions page](https://github.com/Rtumma756/transporter-ios/actions/workflows/build-ipa.yml)
+   (sign in to GitHub if asked) and click the latest green run — the one at
+   the top. Under **Artifacts**, download `Transporter-unsigned` (a `.zip`);
+   unzip it to get `Transporter.ipa`. A new build is made automatically every
+   time the app changes, so always grab the newest run.
+2. On your Windows PC, install **Sideloadly** (free, from
+   [sideloadly.io](https://sideloadly.io)) and open it.
+3. Plug your iPhone in with a USB cable, unlock it, tap **Trust**.
+4. In Sideloadly, drag `Transporter.ipa` into the window, enter your Apple ID
+   and password when asked (Sideloadly sends them to Apple to sign the app
+   with your free account — it never uploads the app anywhere), and press
+   **Start**. The app installs on your phone.
+5. On the iPhone: Settings → General → VPN & Device Management → tap your
+   Apple ID → **Trust**. (First install only.)
+6. Free Apple ID signing lasts **7 days** — after that the app stops opening
+   until you reinstall it the same way (takes a minute). A paid Apple
+   Developer account ($99/year) signs for a year instead.
+
+   **Alternative:** [AltStore](https://altstore.io) (free) installs the same
+   `.ipa` and refreshes the 7-day signing for you automatically while your PC
+   is on the same Wi-Fi — install AltStore on your PC and iPhone, then open
+   the `.ipa` with AltStore instead of Sideloadly.
+
+### Option B — Xcode on a Mac
+
+If you (or someone helping you) has a Mac:
+
+1. On the Mac, install Xcode from the App Store (free).
 2. Clone this repo and open `Transporter.xcodeproj`.
 3. Plug your iPhone in with a USB cable, unlock it, tap **Trust**.
 4. In Xcode, pick your iPhone as the run destination.
@@ -66,14 +96,6 @@ See [PROTOCOL.md](PROTOCOL.md) — the desktop implements the other end.
    you rebuild it from Xcode. A paid Apple Developer account ($99/year)
    signs for a year instead.
 
-### Option B — AltStore / SideStore
-
-1. Install AltStore (or SideStore) on your iPhone and its companion on your
-   computer, using your free Apple ID.
-2. Build the app once in Xcode (steps 1–5 above) or export an `.ipa`, then
-   install it through AltStore. AltStore refreshes the 7-day signing for you
-   while your computer is on the same Wi-Fi.
-
 ## Using it
 
 1. On your computer, start Transporter Desktop and make sure your iPhone
@@ -84,12 +106,12 @@ See [PROTOCOL.md](PROTOCOL.md) — the desktop implements the other end.
    here**. Or build stops and **Start route**. Or hold the joystick to walk.
 4. Step 3 shows what is happening. **Stop** returns to your real location.
 
-## Test checklist (on your Mac + iPhone)
+## Test checklist (on your Windows PC + iPhone)
 
-- [ ] Project opens in Xcode with no missing-file errors; every file in
-      `Transporter/` appears in the project navigator.
-- [ ] Build succeeds (Product → Build) with your Apple ID team selected.
-- [ ] App installs and opens on the iPhone (trust the developer first).
+- [ ] Latest Actions run is green and the `Transporter-unsigned` artifact
+      downloads and unzips to a `Transporter.ipa`.
+- [ ] App installs on the iPhone via Sideloadly (trust the developer first)
+      and opens.
 - [ ] With Transporter Desktop running on the same Wi-Fi, Step 1 lists it.
 - [ ] Teleport to a known place, then open Apple Maps — the blue dot should
       be at the fake place.
@@ -110,6 +132,7 @@ Transporter/
   Views/                        Map, joystick, and the three step screens
   Resources/                    Info.plist (permissions + Bonjour), app icon
 PROTOCOL.md                     Phone ↔ desktop messages (for the desktop end)
+.github/workflows/build-ipa.yml  Cloud build (macOS runner) → unsigned .ipa
 ```
 
 ## Privacy
